@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  mqtt-broker:
+    image: eclipse-mosquitto:2
+    container_name: mqtt_broker
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf
+  monitoring-bridge:
+    build: ./monitoring-bridge
+    container_name: monitoring_bridge
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./monitoring-bridge:/app
+    environment:
+      - MQTT_BROKER=mqtt-broker
+    depends_on:
+      - mqtt-broker
+  automation-bridge:
+    build: ./automation-bridge
+    container_name: automation_bridge
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./automation-bridge:/app
+    environment:
+      - MQTT_BROKER=mqtt-broker
+    depends_on:
+      - mqtt-broker
+    
